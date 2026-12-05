@@ -24,6 +24,17 @@ local function MapFor(u, v, zoom)
 	return pick
 end
 
+-- the view a switch of ours is for, while the new map's icons are placed: as OpenMap's own switch has it (mod.PinView).
+-- Read from the canvas then, it was the new map whole (Blizzard's reset), and every addon's icons were placed for that,
+-- then flew to their places
+local switchView
+local PinView = mod.PinView
+function mod.PinView()
+	if not switchView then return PinView() end
+	local hu, hv = mod.ViewHalfExtents(switchView[3])
+	return switchView[1], switchView[2], hu, hv
+end
+
 -- the map the view shows put up now, not by OpenMap's switch 0.6 s later
 local function Follow()
 	local map = WorldMapFrame
@@ -31,7 +42,11 @@ local function Follow()
 	local u, v, zoom = OpenMapAPI.GetView()
 	if not u then return end
 	local target = MapFor(u, v, zoom)
-	if target ~= map:GetMapID() and pcall(map.SetMapID, map, target) then mod.ShowNow(u, v, zoom) end
+	if target == map:GetMapID() then return end
+	switchView = { u, v, zoom }
+	local ok = pcall(map.SetMapID, map, target)
+	if ok then mod.ShowNow(u, v, zoom) end
+	switchView = nil
 end
 
 -- (the view kept, "When reopening the map": put up as the map opens, or by OpenMap's ShowNow a frame after)
