@@ -3,6 +3,7 @@
 ## Notes: Extras for OpenMap: live boats and zeppelins, library books, zone crossings, cave entrances (on the minimap too), places to explore, a settings search, icons all one size and shown together, a map that opens at once.
 ## IconTexture: Interface\AddOns\OpenMapPlus\Icon
 ## Version: @project-version@
+## X-Curse-Project-ID: 1853180
 ## Dependencies: OpenMap
 ## SavedVariables: OpenMapPlusDB
 ## Category: Map
