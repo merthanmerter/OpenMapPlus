@@ -17,4 +17,4 @@ Each feature has its switch in OpenMap's map menu. Requires OpenMap.
 
 ## Credits
 
-Ship timetable and zone crossings from UnrealWorld by rikitikitavyy (MIT). Routes and explore data from OpenMap (MIT).
+Routes and explore data from OpenMap (MIT).
