@@ -38,12 +38,27 @@ end
 local openedAt = -1
 hooksecurefunc(mod, "ShowNow", function() if GetTime() - openedAt < 0.5 then Follow() end end)
 
+-- (OpenMap's view reset as the map opens on another map than the one it was left on, the world's say: the game's map
+-- whole, its art loaded for nothing, then the view kept a frame later. The view kept at once, its own map put up
+-- with it as the map opens, Follow)
+local opening = true
+local ReturnView = mod.ReturnView or function() end
+function mod.ReturnView(mapID)
+	local u, v, zoom = ReturnView(mapID)
+	if u or not opening then return u, v, zoom end
+	return mod.SavedView(mapID, true)
+end
+
 ns.OnMap(function()
 	WorldMapFrame:HookScript("OnShow", function()
+		opening = false
 		openedAt = GetTime()
 		Follow()
 	end)
-	WorldMapFrame:HookScript("OnHide", function() mod.db.menuOpen = false end)
+	WorldMapFrame:HookScript("OnHide", function()
+		opening = true
+		mod.db.menuOpen = false
+	end)
 end)
 
 -- (an earlier build turned OpenMap's "Load the zone in view" off: given back once)
