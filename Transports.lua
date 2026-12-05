@@ -15,6 +15,8 @@ local LOOK = { ship = "Ships_CargoShip-Map", zeppelin = "vehicle-air-horde" }   
 local KIND = { ship = "Boat", zeppelin = "Zeppelin" }
 local ROUTE_KIND = { ship = "boat", zeppelin = "zeppelin" }
 local MATCH = 0.01               -- how near its docks a route must pass to be a vessel's (world units, a dock's mean)
+local TIMER_PX = 10
+local LEAVING, COMING = { 0.55, 1, 0.55 }, { 0.78, 0.78, 0.78 }   -- (UnrealWorld's: docked green, sailing grey)
 
 local floor, min, max, abs = math.floor, math.min, math.max, math.abs
 
@@ -167,6 +169,13 @@ local function Update(layer)
 					s = Along(route, Position(r, tm))
 				end
 			end
+			local _, wait, docked = Status(r, Loop(r, now))
+			local text = Clock(wait)
+			if pin.timer.text ~= text then
+				pin.timer.text = text
+				pin.timer:SetText(text)
+				pin.timer:SetTextColor(unpack(docked and LEAVING or COMING))
+			end
 			if s then
 				layer:Put(pin, ns.RouteAt(route, s))
 			elseif j then
@@ -192,10 +201,12 @@ local function OnEnter(pin)
 	tipSecond = nil
 	Tick(pin)
 	pin:SetScript("OnUpdate", Tick)
+	ns.ShowRoute(RouteOf(pin.ship))
 end
 local function OnLeave(pin)
 	pin:SetScript("OnUpdate", nil)
 	GameTooltip:Hide()
+	ns.ShowRoute(nil)
 end
 
 -- vessel `r`'s icon `size` across under `parent`
@@ -215,7 +226,14 @@ end
 
 ns.OnMap(function()
 	local layer = ns.NewLayer("PIN_FRAME_LEVEL_VEHICLE_ABOVE_GROUP_MEMBER", Update)
-	for i, r in ipairs(SHIPS) do pins[i] = Make(layer.holder, r, ns.ICON_SIZE) end
+	for i, r in ipairs(SHIPS) do
+		local pin = Make(layer.holder, r, ns.ICON_SIZE)
+		-- the time till it sails (docked) or docks, under it
+		pin.timer = pin:CreateFontString(nil, "OVERLAY")
+		pin.timer:SetFont(GameFontNormalSmall:GetFont(), TIMER_PX, "OUTLINE")
+		pin.timer:SetPoint("TOP", pin, "BOTTOM", 0, 1)
+		pins[i] = pin
+	end
 end)
 
 -- on the minimap: where the timetable has it now (continent, yards north, west)
