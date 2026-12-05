@@ -1,7 +1,7 @@
 -- The map shows the moment it opens: OpenMap's hold (its art and icons out of sight, up to 0.7 s, while the files load,
 -- then faded in) is skipped, and pieces still loading come in as OpenMap's loader fades them. OpenMap's menu stays closed.
--- And it reopens on the map the game puts up (yours), as the game's map does: a view kept from before on another map
--- (the world's, a continent's) had OpenMap switch to that map after, every addon's icons and the quest log built again.
+-- And a view kept from before on another map than the game opens on (yours): the world's, a continent's, is on its own
+-- map at once, not your zone's name and quests up till OpenMap's switch 0.6 s later.
 local _, ns = ...
 local S = OpenMap.MapStitch
 local mod = OpenMap:GetModule("worldmap")
@@ -24,20 +24,25 @@ local function MapFor(u, v, zoom, current)
 	return pick
 end
 
--- (OpenMap's reopening view, for the map the game opened on: one of another map's is that map's whole, about the
--- same point when it's in it)
-local SavedView = mod.SavedView
-function mod.SavedView(mapID, onlySaved)
-	local u, v, zoom = SavedView(mapID, onlySaved)
-	if not (u and mapID and mod.db.autoSwitch) or MapFor(u, v, zoom, mapID) == mapID then return u, v, zoom end
-	local fit = mod.FitZoom(mapID)
-	if tContains(S.ChainAt(u, v), mapID) then return u, v, math.max(zoom, fit) end
-	local l, r, t, b = S.Rect(mapID)
-	if l then return (l + r) / 2, (t + b) / 2, fit end
-	return u, v, zoom
+-- the map the view shows put up now, not by OpenMap's switch 0.6 s later
+local function Follow()
+	local map = WorldMapFrame
+	if not map:IsShown() or InCombatLockdown() or not mod.db.autoSwitch or mod.Following() then return end
+	local u, v, zoom = OpenMapAPI.GetView()
+	if not u then return end
+	local target = MapFor(u, v, zoom, map:GetMapID())
+	if target ~= map:GetMapID() and pcall(map.SetMapID, map, target) then mod.ShowNow(u, v, zoom) end
 end
 
+-- (the view kept, "When reopening the map": put up as the map opens, or by OpenMap's ShowNow a frame after)
+local openedAt = -1
+hooksecurefunc(mod, "ShowNow", function() if GetTime() - openedAt < 0.5 then Follow() end end)
+
 ns.OnMap(function()
+	WorldMapFrame:HookScript("OnShow", function()
+		openedAt = GetTime()
+		Follow()
+	end)
 	WorldMapFrame:HookScript("OnHide", function() mod.db.menuOpen = false end)
 end)
 

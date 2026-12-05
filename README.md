@@ -11,7 +11,7 @@ Extras for [OpenMap](https://www.curseforge.com/wow/addons/openmap) on WoW Forev
 - **Places to explore**: faint outlines of the places you have yet to discover, with the zone's count.
 - **Settings search**: a search box in OpenMap's menu that finds any switch.
 - **One icon size**: every map icon, OpenMap's, Questie's and others', at one size; no doubled townsfolk icons.
-- **Instant map**: the map shows the moment you open it, without OpenMap's wait and fade, and reopens on your own map, as the game's does, so nothing is built twice.
+- **Instant map**: the map shows the moment you open it, without OpenMap's wait and fade, and a remembered view is on its own map at once.
 
 Each feature has its switch in OpenMap's map menu. Requires OpenMap.
 
