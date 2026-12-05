@@ -258,14 +258,13 @@ end
 
 local function IsDock(frame) return frame and VESSEL_OF[frame.kind] and frame.u and true end
 
--- the vessel whose route a hovered frame shows: a dock's first, or a vessel's own while it's docked (over its dock)
+-- the vessel whose route a hovered frame shows: a dock's first, or a vessel's own
 local function RouteVessel(frame)
 	if IsDock(frame) then
 		local call = CallsAt(frame)[1]
 		return call and call[1]
 	end
-	local r = frame and frame.ship
-	if r and select(3, Status(r, Loop(r, Now()))) then return r end
+	return frame and frame.ship
 end
 
 -- the dock or vessel under the cursor: that route, and a dock's times counted down each second
