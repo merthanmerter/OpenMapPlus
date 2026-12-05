@@ -95,7 +95,7 @@ local function WarmAround()
 		local mu, mv = (r - l) * AROUND, (b - t) * AROUND
 		boxes[#boxes + 1] = { l - mu, r + mu, t - mv, b + mv }
 	end
-	local key = ("%s %s %s %s"):format(zone, u, v, zoom)
+	local key = strjoin(" ", tostring(zone), tostring(u), tostring(v), tostring(zoom))
 	if #boxes == 0 or key == aroundKey then return end
 	aroundKey = key
 	local zones = C_Map.GetMapChildrenInfo(S.WORLD, Enum.UIMapType.Zone, true) or {}
