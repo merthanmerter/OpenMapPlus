@@ -4,7 +4,7 @@
 
 Extras for [OpenMap](https://www.curseforge.com/wow/addons/openmap) on WoW Forever.
 
-- **Boats and zeppelins**: live on the world map and minimap, on the world map a countdown under each and its route shown while you hover it.
+- **Boats and zeppelins**: live on the world map and minimap; hover a dock for its departure and arrival times and its route.
 - **Library books**: every book on the map, the ones you have dimmed, and which party members have each.
 - **Zone crossings**: an arrow where each road leaves a zone; click it to open that zone.
 - **Cave entrances**: the game's cave mark at every way underground, on the minimap too.

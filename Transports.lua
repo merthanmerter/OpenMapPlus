@@ -15,7 +15,7 @@ local LOOK = { ship = "Ships_CargoShip-Map", zeppelin = "vehicle-air-horde" }   
 local KIND = { ship = "Boat", zeppelin = "Zeppelin" }
 local ROUTE_KIND = { ship = "boat", zeppelin = "zeppelin" }
 local MATCH = 0.01               -- how near its docks a route must pass to be a vessel's (world units, a dock's mean)
-local TIMER_PX = 10
+local VESSEL_OF = { boat = "ship", airship = "ship", zeppelin = "zeppelin" }   -- (an OpenMap dock's kind: its vessels')
 local LEAVING, COMING = { 0.55, 1, 0.55 }, { 0.78, 0.78, 0.78 }   -- (UnrealWorld's: docked green, sailing grey)
 
 local floor, min, max, abs = math.floor, math.min, math.max, math.abs
@@ -169,13 +169,6 @@ local function Update(layer)
 					s = Along(route, Position(r, tm))
 				end
 			end
-			local _, wait, docked = Status(r, Loop(r, now))
-			local text = Clock(wait)
-			if pin.timer.text ~= text then
-				pin.timer.text = text
-				pin.timer:SetText(text)
-				pin.timer:SetTextColor(unpack(docked and LEAVING or COMING))
-			end
 			if s then
 				layer:Put(pin, ns.RouteAt(route, s))
 			elseif j then
@@ -201,12 +194,10 @@ local function OnEnter(pin)
 	tipSecond = nil
 	Tick(pin)
 	pin:SetScript("OnUpdate", Tick)
-	ns.ShowRoute(RouteOf(pin.ship))
 end
 local function OnLeave(pin)
 	pin:SetScript("OnUpdate", nil)
 	GameTooltip:Hide()
-	ns.ShowRoute(nil)
 end
 
 -- vessel `r`'s icon `size` across under `parent`
@@ -224,16 +215,68 @@ local function Make(parent, r, size)
 	return pin
 end
 
-ns.OnMap(function()
-	local layer = ns.NewLayer("PIN_FRAME_LEVEL_VEHICLE_ABOVE_GROUP_MEMBER", Update)
-	for i, r in ipairs(SHIPS) do
-		local pin = Make(layer.holder, r, ns.ICON_SIZE)
-		-- the time till it sails (docked) or docks, under it
-		pin.timer = pin:CreateFontString(nil, "OVERLAY")
-		pin.timer:SetFont(GameFontNormalSmall:GetFont(), TIMER_PX, "OUTLINE")
-		pin.timer:SetPoint("TOP", pin, "BOTTOM", 0, 1)
-		pins[i] = pin
+-- vessel `r`'s stop at the world point (u, v), if it has one
+local function StopAt(r, u, v)
+	for i, s in ipairs(r.stops) do
+		local wu, wv = S.FromYards(s.m, -s.v, -s.u)
+		if wu and abs(wu - u) + abs(wv - v) < MATCH then return i end
 	end
+end
+
+-- OpenMap's dock icons: the vessels calling at one (sailing to its other end, where it has one), each with its stop
+-- there and the stop it sails on to
+local calls = setmetatable({}, { __mode = "k" })
+local function CallsAt(dock)
+	local c = calls[dock]
+	if c and c.u == dock.u and c.v == dock.v then return c end
+	c = { u = dock.u, v = dock.v }
+	for _, r in ipairs(SHIPS) do
+		local i = r.kind == VESSEL_OF[dock.kind] and StopAt(r, dock.u, dock.v)
+		if i and (not dock.to or StopAt(r, dock.to[1], dock.to[2])) then
+			c[#c + 1] = { r, r.stops[i], r.stops[i % #r.stops + 1] }
+		end
+	end
+	calls[dock] = c
+	return c
+end
+
+-- a dock's tooltip: OpenMap's, then when each vessel calling there leaves it or comes in
+local function DockTip(dock)
+	dock:GetScript("OnEnter")(dock)
+	local now = Now()
+	for _, call in ipairs(CallsAt(dock)) do
+		local r, s, nextStop = call[1], call[2], call[3]
+		local into = (Loop(r, now) - s.arrive) % r.period
+		local docked = into <= s.stay
+		local c = docked and LEAVING or COMING
+		GameTooltip:AddDoubleLine(StopName(nextStop),
+			(docked and "Leaves in %s" or "Arrives in %s"):format(Clock(docked and s.stay - into or r.period - into)),
+			1, 1, 1, c[1], c[2], c[3])
+	end
+	GameTooltip:Show()
+end
+
+-- the dock under the cursor: its times, counted down each second, and its first vessel's route
+local dock, dockSecond
+local function Docks()
+	local focus = GetMouseFoci()[1]
+	if focus and (focus:IsForbidden() or not (VESSEL_OF[focus.kind] and focus.u)) then focus = nil end
+	if focus ~= dock then
+		dock, dockSecond = focus, nil
+		local first = dock and CallsAt(dock)[1]
+		ns.ShowRoute(first and RouteOf(first[1]))
+	end
+	if not (dock and CallsAt(dock)[1]) then return end
+	local second = floor(Now())
+	if second ~= dockSecond then dockSecond = second DockTip(dock) end
+end
+
+ns.OnMap(function()
+	local layer = ns.NewLayer("PIN_FRAME_LEVEL_VEHICLE_ABOVE_GROUP_MEMBER", function(layer)
+		Docks()
+		Update(layer)
+	end)
+	for i, r in ipairs(SHIPS) do pins[i] = Make(layer.holder, r, ns.ICON_SIZE) end
 end)
 
 -- on the minimap: where the timetable has it now (continent, yards north, west)

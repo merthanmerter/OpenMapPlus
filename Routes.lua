@@ -1,4 +1,4 @@
--- Boat and zeppelin routes in place of OpenMap's dots: a vessel's route, marching dashes, shown while its icon is
+-- Boat and zeppelin routes in place of OpenMap's dots: a vessel's route, marching dashes, shown while its dock is
 -- hovered (Transports.lua), and the ways the live vessels sail along. The ways are OpenMap's own (its Routes.lua's
 -- Way, MIT): the game's sailings, dock to dock, a crossing between two continents' maps bridged by a bowed arc. Shown
 -- by OpenMap's own switches: its routes', and the boats' and zeppelins' each.
