@@ -1,6 +1,6 @@
 -- Files kept loaded so the map never waits on them, held as OpenMap's keep-warm holds its own (Extras.lua): drawn, a
 -- pixel across, added as black at almost no alpha (a hidden texture lets its file go), set STEP a frame.
--- The minimap's smaller copies (OpenMap's MapMiniLOD, 152 files), while the map is open, as UnrealWorld keeps its
+-- The minimap's smaller copies (OpenMap's MapMiniLOD, 152 files), while the map is open, as a map keeps its
 -- coarse layers: a zoom out of the game's own tiles never waits on their files, the painted map showing through the gap.
 -- The map window's own art, always. And the zones round yours, while it's closed: OpenMap keeps your zone's
 -- (mod.WarmAround, from login and on each new zone), but the map opens on you and its view takes in your neighbours

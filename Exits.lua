@@ -1,7 +1,7 @@
 -- Zone crossings: an arrow where each road or path leaves a zone, turned the way it leads, in the game's own gold
 -- waypoint arrow at an icon's size. Its tooltip names where it goes with that zone's levels as OpenMap's zone label
 -- shows them; a click shows that zone. From OpenMap's travel icons' zoom (its flight masters' and docks').
--- The crossings are UnrealWorld's (ExitsData.lua).
+-- The crossings are in ExitsData.lua.
 local _, ns = ...
 local API = OpenMapAPI
 local OM = OpenMap

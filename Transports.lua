@@ -1,5 +1,5 @@
 -- Boats and zeppelins on the world map and the minimap where they are now, with when they dock and sail.
--- The timetable and the way it's read are UnrealWorld's (Ships.lua, MIT: see Data.lua). On OpenMap's map each sails
+-- Timetable in Data.lua (MIT). On OpenMap's map each sails
 -- on its route's line (Routes.lua), at the point of it nearest where the timetable has it, and over a crossing
 -- between the continents along the line's arc.
 local _, ns = ...

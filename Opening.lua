@@ -1,7 +1,7 @@
--- The map opens at once and whole, as UnrealWorld's does. OpenMap sets the files of the art in view a few dozen a
+-- The map opens at once and whole. OpenMap sets the files of the art in view a few dozen a
 -- frame as it opens (its loader, each fading in), holds the map out of sight a while, then fades it in: a patchwork
 -- whenever that ran past the hold. Here every file the view wants is set the moment it's wanted, and the map shows
--- the first frame all of them are read in (IsObjectLoaded, as UnrealWorld asks its tiles), at once, no fade; at the
+-- the first frame all of them are read in (IsObjectLoaded), at once, no fade; at the
 -- latest after MOST. Its files are mostly in already (OpenMap's keep-warm and Warm.lua): a frame or two.
 -- OpenMap's menu stays closed.
 local _, ns = ...

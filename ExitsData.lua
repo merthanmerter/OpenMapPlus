@@ -1,5 +1,5 @@
 -- Zone crossings, per zone's map: { x, y (0..1 of that map), angle (radians anticlockwise, 0 up), the map it leads to,
--- a note or nil, a name shown in place of that map's }. UnrealWorld's (Labels.lua exits, MIT: see Data.lua), English.
+-- a note or nil, a name shown in place of that map's }. MIT: see Data.lua. English.
 local _, ns = ...
 
 ns.EXITS = {
