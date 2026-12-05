@@ -102,8 +102,9 @@ local function WarmAround()
 		for _, info in ipairs(zones) do
 			local zl, zr, zt, zb = S.Rect(info.mapID)
 			local d = zl and ((zl + zr) / 2 - cu) ^ 2 + ((zt + zb) / 2 - cv) ^ 2
-			-- (not a zone with no finite place on the world: its distance broke the sort)
-			if info.mapID ~= zone and d and d < math.huge and zr > box[1] and zl < box[2] and zb > box[3] and zt < box[4] then
+			-- (not a zone with no real place on the world, its rectangle infinite: its distance broke the sort. The world
+			-- is 1 across)
+			if info.mapID ~= zone and d and d < 100 and zr > box[1] and zl < box[2] and zb > box[3] and zt < box[4] then
 				near[#near + 1] = { d, info.mapID }
 			end
 		end
