@@ -70,6 +70,10 @@ local function Zone()
 	return info and info.mapType == Enum.UIMapType.Zone and info.mapID or nil
 end
 
+-- a number neither infinite nor NaN (a zone with no real place on the world has such a rectangle, and broke the sort):
+-- told by its text, as the client's comparisons let a NaN through
+local function Real(x) return tostring(x):find("^[%d%.eE+-]+$") ~= nil end
+
 local HoldAround = Holder(UIParent)
 local aroundKey
 -- (after OpenMap's own: the same moments, the map closed and built. A plain wrapper, not a secure hook: OpenMap hands
@@ -102,9 +106,7 @@ local function WarmAround()
 		for _, info in ipairs(zones) do
 			local zl, zr, zt, zb = S.Rect(info.mapID)
 			local d = zl and ((zl + zr) / 2 - cu) ^ 2 + ((zt + zb) / 2 - cv) ^ 2
-			-- (not a zone with no real place on the world, its rectangle infinite: its distance broke the sort. The world
-			-- is 1 across)
-			if info.mapID ~= zone and d and d < 100 and zr > box[1] and zl < box[2] and zb > box[3] and zt < box[4] then
+			if info.mapID ~= zone and d and Real(d) and zr > box[1] and zl < box[2] and zb > box[3] and zt < box[4] then
 				near[#near + 1] = { d, info.mapID }
 			end
 		end
