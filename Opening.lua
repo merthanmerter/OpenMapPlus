@@ -6,18 +6,18 @@ local _, ns = ...
 local S = OpenMap.MapStitch
 local mod = OpenMap:GetModule("worldmap")
 
-local ENTER, LEAVE = 0.9, 0.7    -- (OpenMap's: a map is the view's from this share of its fit zoom; the one up till that)
+local LEAVE = 0.7    -- (OpenMap's: the map up stays the view's down to this share of its fit zoom)
 
 S.Gate = function() end
 
--- the map OpenMap would put up for the view (u, v, zoom) with `current` up (its PickMap)
-local function MapFor(u, v, zoom, current)
+-- the map a reopened view (u, v, zoom) was on (OpenMap's PickMap, as if each map were the one up: the game's map
+-- isn't the one it was left on. With a new map's stricter share, a view left on its zone opened on the continent)
+local function MapFor(u, v, zoom)
 	local pick = S.WORLD
 	for _, id in ipairs(S.ChainAt(u, v)) do
 		local info = id ~= S.WORLD and C_Map.GetMapInfo(id)
 		if info and (info.mapType == Enum.UIMapType.Continent or info.mapType == Enum.UIMapType.Zone)
-			and S.Rect(id) and S.ArtSize(id) and S.Stitched(id, true)
-			and zoom >= mod.FitZoom(id) * (id == current and LEAVE or ENTER) then
+			and S.Rect(id) and S.ArtSize(id) and S.Stitched(id, true) and zoom >= mod.FitZoom(id) * LEAVE then
 			pick = id
 		end
 	end
@@ -30,7 +30,7 @@ local function Follow()
 	if not map:IsShown() or InCombatLockdown() or not mod.db.autoSwitch or mod.Following() then return end
 	local u, v, zoom = OpenMapAPI.GetView()
 	if not u then return end
-	local target = MapFor(u, v, zoom, map:GetMapID())
+	local target = MapFor(u, v, zoom)
 	if target ~= map:GetMapID() and pcall(map.SetMapID, map, target) then mod.ShowNow(u, v, zoom) end
 end
 
