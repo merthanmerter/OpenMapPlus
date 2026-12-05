@@ -102,7 +102,12 @@ local function Dashes(frame)
 	laidFor = k
 	k = k / PERIOD
 	for _, r in ipairs(routes) do
-		for i, line in ipairs(r.lines) do line:SetTexCoord(r.d[i] * k, r.d[i + 1] * k, 0, 1) end
+		for i, line in ipairs(r.lines) do
+			-- (from the dash it starts in: the way so far, in texture repeats, went out of the client's range)
+			local a = r.d[i] * k
+			local from = a - math.floor(a)
+			line:SetTexCoord(from, from + r.d[i + 1] * k - a, 0, 1)
+		end
 	end
 end
 

@@ -54,3 +54,4 @@ end)
 ns.OnMap(function()
 	WorldMapFrame:HookScript("OnHide", function() mod.db.menuOpen = false end)
 end)
+
