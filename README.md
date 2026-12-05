@@ -12,7 +12,6 @@ Extras for [OpenMap](https://www.curseforge.com/wow/addons/openmap) on WoW Forev
 - **Settings search**: a search box in OpenMap's menu that finds any switch.
 - **One icon size**: every map icon, OpenMap's, Questie's and others', at one size; no doubled townsfolk icons.
 - **Instant map**: the map shows the moment you open it, without OpenMap's wait and fade.
-- **Steady map**: the map keeps the zone it opened on, so the quest log and breadcrumb don't jump as you zoom out.
 
 Each feature has its switch in OpenMap's map menu. Requires OpenMap.
 
