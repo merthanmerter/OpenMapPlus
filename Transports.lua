@@ -256,19 +256,31 @@ local function DockTip(dock)
 	GameTooltip:Show()
 end
 
--- the dock under the cursor: its times, counted down each second, and its first vessel's route
-local dock, dockSecond
+local function IsDock(frame) return frame and VESSEL_OF[frame.kind] and frame.u and true end
+
+-- the vessel whose route a hovered frame shows: a dock's first, or a vessel's own while it's docked (over its dock)
+local function RouteVessel(frame)
+	if IsDock(frame) then
+		local call = CallsAt(frame)[1]
+		return call and call[1]
+	end
+	local r = frame and frame.ship
+	if r and select(3, Status(r, Loop(r, Now()))) then return r end
+end
+
+-- the dock or vessel under the cursor: that route, and a dock's times counted down each second
+local hovered, dockSecond
 local function Docks()
 	local focus = GetMouseFoci()[1]
-	if focus and (focus:IsForbidden() or not (VESSEL_OF[focus.kind] and focus.u)) then focus = nil end
-	if focus ~= dock then
-		dock, dockSecond = focus, nil
-		local first = dock and CallsAt(dock)[1]
-		ns.ShowRoute(first and RouteOf(first[1]))
+	if focus and focus:IsForbidden() then focus = nil end
+	if focus ~= hovered then
+		hovered, dockSecond = focus, nil
+		local r = RouteVessel(focus)
+		ns.ShowRoute(r and RouteOf(r))
 	end
-	if not (dock and CallsAt(dock)[1]) then return end
+	if not (IsDock(hovered) and CallsAt(hovered)[1]) then return end
 	local second = floor(Now())
-	if second ~= dockSecond then dockSecond = second DockTip(dock) end
+	if second ~= dockSecond then dockSecond = second DockTip(hovered) end
 end
 
 ns.OnMap(function()
