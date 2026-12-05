@@ -17,4 +17,4 @@ Each feature has its switch in OpenMap's map menu. Requires OpenMap.
 
 ## Credits
 
-Routes and explore data from OpenMap (MIT).
+All credits go to [OpenMap](https://www.curseforge.com/wow/addons/openmap).
