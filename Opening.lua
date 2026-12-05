@@ -24,35 +24,6 @@ local function MapFor(u, v, zoom, current)
 	return pick
 end
 
--- (OpenMap's keep-warm: the files held while the map is closed, the game dropping the rest, so it opens with its art
--- in. At a session's first opening it held your zone's alone, and the view kept, wider or elsewhere, came in late:
--- the zones under that view, from its middle out, then yours)
-local WarmFiles = S.WarmFiles
-function S.WarmFiles(mapID, most)
-	local files, seen = {}, {}
-	local function Add(id)
-		if seen[id] then return end
-		seen[id] = true
-		for _, file in ipairs(WarmFiles(id, most - #files)) do files[#files + 1] = file end
-	end
-	local u, v, zoom = mod.SavedView(mapID)
-	if u then
-		local hu, hv = mod.ViewHalfExtents(zoom)
-		for ring = 0, 2 do
-			for i = -ring, ring do
-				for j = -ring, ring do
-					if math.max(math.abs(i), math.abs(j)) == ring then
-						local chain = S.ChainAt(u + i * hu / 2, v + j * hv / 2)
-						Add(chain[#chain])
-					end
-				end
-			end
-		end
-	end
-	Add(mapID)
-	return files
-end
-
 -- the map the view shows put up now, not by OpenMap's switch 0.6 s later
 local function Follow()
 	local map = WorldMapFrame

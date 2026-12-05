@@ -2,9 +2,9 @@
 -- pixel across, added as black at almost no alpha (a hidden texture lets its file go), set STEP a frame.
 -- The minimap's smaller copies (OpenMap's MapMiniLOD, 152 files), while the map is open, as a map keeps its
 -- coarse layers: a zoom out of the game's own tiles never waits on their files, the painted map showing through the gap.
--- The map window's own art, always. And the zones round yours, while it's closed: OpenMap keeps your zone's
--- (mod.WarmAround, from login and on each new zone), but the map opens on you and its view takes in your neighbours
--- too, whose art came in a moment late.
+-- The map window's own art, always. And while it's closed, the zones under the view it reopens on and round yours:
+-- OpenMap keeps your zone's (mod.WarmAround, from login and on each new zone), but the view takes in your neighbours
+-- too, or is another place's ("Always remember"), whose art came in a moment late.
 local _, ns = ...
 local OM = OpenMap
 if not (OM and OM.MapMinimapLOD and OM.Media and OM.MapStitch and OM.MapStitch.SetView and OM.MapStitch.softIn) then return end
@@ -71,23 +71,43 @@ local function Zone()
 end
 
 local HoldAround = Holder(UIParent)
-local aroundZone
+local aroundKey
 -- (after OpenMap's own: the same moments, the map closed and built. A plain wrapper, not a secure hook: OpenMap hands
 -- it to C_Timer.After, which refuses a hooked function)
 local function WarmAround()
 	if WorldMapFrame:IsShown() or mod.db.keepWarm == false or not S.IsBuilt() then return end
 	local zone = Zone()
-	if not zone or zone == aroundZone then return end
-	local l, r, t, b = S.Rect(zone)
-	if not l then return end
-	aroundZone = zone
-	local mu, mv = (r - l) * AROUND, (b - t) * AROUND
-	l, r, t, b = l - mu, r + mu, t - mv, b + mv
+	-- the boxes taken in (world units: l, r, t, b): the view the map reopens on (OpenMap's "When reopening the map"),
+	-- then round your zone
+	local boxes = {}
+	local u, v, zoom = mod.SavedView()
+	if u then
+		local hu, hv = mod.ViewHalfExtents(zoom)
+		boxes[#boxes + 1] = { u - hu, u + hu, v - hv, v + hv }
+	end
+	local l, r, t, b
+	if zone then l, r, t, b = S.Rect(zone) end
+	if l then
+		local mu, mv = (r - l) * AROUND, (b - t) * AROUND
+		boxes[#boxes + 1] = { l - mu, r + mu, t - mv, b + mv }
+	end
+	local key = ("%s %s %s %s"):format(zone, u, v, zoom)
+	if #boxes == 0 or key == aroundKey then return end
+	aroundKey = key
+	local zones = C_Map.GetMapChildrenInfo(S.WORLD, Enum.UIMapType.Zone, true) or {}
 	local files, seen = {}, {}
-	for _, info in ipairs(C_Map.GetMapChildrenInfo(S.WORLD, Enum.UIMapType.Zone, true) or {}) do
-		local zl, zr, zt, zb = S.Rect(info.mapID)
-		if info.mapID ~= zone and zl and zr > l and zl < r and zb > t and zt < b then
-			for _, file in ipairs(S.WarmFiles(info.mapID, MOST)) do
+	for _, box in ipairs(boxes) do
+		-- (its zones from its middle out, yours left to OpenMap's own)
+		local cu, cv, near = (box[1] + box[2]) / 2, (box[3] + box[4]) / 2, {}
+		for _, info in ipairs(zones) do
+			local zl, zr, zt, zb = S.Rect(info.mapID)
+			if info.mapID ~= zone and zl and zr > box[1] and zl < box[2] and zb > box[3] and zt < box[4] then
+				near[#near + 1] = { ((zl + zr) / 2 - cu) ^ 2 + ((zt + zb) / 2 - cv) ^ 2, info.mapID }
+			end
+		end
+		table.sort(near, function(a, c) return a[1] < c[1] end)
+		for _, n in ipairs(near) do
+			for _, file in ipairs(S.WarmFiles(n[2], MOST)) do
 				if #files < MOST and not seen[file] then
 					seen[file] = true
 					files[#files + 1] = file
