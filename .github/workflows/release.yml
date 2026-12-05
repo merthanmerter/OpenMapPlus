@@ -1,9 +1,8 @@
-# Every push packages the addon and uploads it to CurseForge: a pushed tag (v1.2.0) as a release, a pushed commit as an alpha.
+# A pushed tag (v1.2.0) packages the addon and uploads it to CurseForge and GitHub as a release.
 name: Release
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
 
 permissions:
