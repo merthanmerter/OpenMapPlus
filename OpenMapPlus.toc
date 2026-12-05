@@ -1,0 +1,29 @@
+## Interface: 16001
+## Title: |cffe6b85cOpen|rMap|cffe6b85cPlus|r
+## Notes: Extras for OpenMap: live boats and zeppelins, library books, zone crossings, cave entrances (on the minimap too), places to explore, a settings search, icons all one size and shown together, a map that opens at once.
+## IconTexture: Interface\AddOns\OpenMapPlus\Icon
+## Version: @project-version@
+## Dependencies: OpenMap
+## SavedVariables: OpenMapPlusDB
+## Category: Map
+
+Start.lua
+Data.lua
+Layer.lua
+Minimap.lua
+Opening.lua
+ColourMatch.lua
+Routes.lua
+Transports.lua
+BooksData.lua
+Books.lua
+ExitsData.lua
+Exits.lua
+CavesData.lua
+Caves.lua
+Warm.lua
+Sizes.lua
+Doubles.lua
+ExploreData.lua
+Explore.lua
+Search.lua

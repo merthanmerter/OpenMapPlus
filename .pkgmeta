@@ -1,0 +1,8 @@
+package-as: OpenMapPlus
+
+ignore:
+  - tools
+  - README.md
+
+required-dependencies:
+  - openmap
