@@ -3,7 +3,7 @@
 -- whenever that ran past the hold. Here every file the view wants is set the moment it's wanted, and the map shows
 -- the first frame all of them are read in (IsObjectLoaded), at once, no fade; at the
 -- latest after MOST. Its files are mostly in already (OpenMap's keep-warm and Warm.lua): a frame or two.
--- OpenMap's menu stays closed.
+-- Other addons' icons (on the game's canvas) wait with the art, not over a blank map. OpenMap's menu stays closed.
 local _, ns = ...
 local mod = OpenMap:GetModule("worldmap")
 local S = OpenMap.MapStitch
@@ -31,6 +31,13 @@ end
 local function Loading(t) return t:GetTexture() ~= nil and not t:IsObjectLoaded() end
 
 local g = S.gate
+-- (the game's canvas held with OpenMap's art and icons; in a fight OpenMap's own view keeps it hidden)
+local alpha = g.Alpha
+function g.Alpha(a)
+	alpha(a)
+	WorldMapFrame:GetCanvas():SetAlpha(mod.OwnViewOn() and 0 or a)
+end
+
 local hold = g.frame:GetScript("OnUpdate")
 g.frame:SetScript("OnUpdate", function(self, ...)
 	local root, ready = S.Root(), false
